@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: goat-ingress
+  namespace: goat
+  annotations:
+    kubernetes.io/ingress.class: traefik
+spec:
+  rules:
+  - host: metrics.goat.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: goat-exporter
+            port:
+              number: 1234
+  - host: rpc.goat.local  # New endpoint for direct Geth access
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: geth
+            port:
+              number: 8545

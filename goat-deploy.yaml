@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: goat
+  namespace: goat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: goat
+  template:
+    metadata:
+      labels:
+        app: goat
+    spec:
+      containers:
+        - name: goat
+          image: ghcr.io/goatnetwork/goat:v0.4.2
+          args:
+            - start
+            - --goat.geth=/geth/geth.ipc
+            - --chain-id=goat-mainnet
+            - --grpc.address=0.0.0.0:9090
+            - --api.enable
+            - --api.address=tcp://0.0.0.0:1317
+          ports:
+            - containerPort: 9090
+            - containerPort: 1317
+          volumeMounts:
+            - name: goat-data
+              mountPath: /root/.goat
+            - name: geth-data
+              mountPath: /geth
+      volumes:
+        - name: goat-data
+          persistentVolumeClaim:
+            claimName: goat-data-pvc
+        - name: geth-data
+          persistentVolumeClaim:
+            claimName: geth-data-pvc
+

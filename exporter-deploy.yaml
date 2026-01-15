@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: goat-exporter
+  namespace: goat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: goat-exporter
+  template:
+    metadata:
+      labels:
+        app: goat-exporter
+    spec:
+      containers:
+        - name: exporter
+          image: dharrsankube/goat-exporter:latest
+          ports:
+            - containerPort: 1234
+          env:
+            - name: GOAT_RPC_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: goat-rpc-secret
+                  key: GOAT_RPC_ENDPOINT
+            - name: GOAT_SCRAPE_INTERVAL
+              value: "3"
+            - name: GOAT_EXPORTER_PORT
+              value: "1234"
+

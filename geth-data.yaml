@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: geth-data-pv
+spec:
+  storageClassName: ""      # <- ensures static PV binding
+  capacity:
+    storage: 500Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /home/sybau/goat/data/geth
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: geth-data-pvc
+  namespace: goat
+spec:
+  storageClassName: ""      # <- must match PV
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 500Gi
+
